@@ -1,5 +1,5 @@
 import { num, round2 } from "@/lib/num";
-import { portionCost } from "@/lib/recipes/math";
+import { costState, portionCost } from "@/lib/recipes/math";
 import type { GpRules, Recipe, SalesLine, SalesWeek } from "@/lib/types";
 
 type VatRules = Pick<GpRules, "defaultVat">;
@@ -27,6 +27,8 @@ export interface SalesTotals {
   /** GP the recipes should give at these sales: (net − cost) ÷ net. */
   theoreticalGp: number | null;
   unmatched: string[];
+  /** Dishes sold whose ingredients lack costs: the theoretical cost reads too low, the GP too high. */
+  incomplete: string[];
 }
 
 export function salesTotals(week: Pick<SalesWeek, "lines" | "netSales"> | undefined, recipes: Recipe[], rules: VatRules): SalesTotals {
@@ -47,11 +49,14 @@ export function salesTotals(week: Pick<SalesWeek, "lines" | "netSales"> | undefi
   return {
     dishes, netSales, linesNet, theoreticalCost,
     theoreticalGp: linesNet > 0 ? ((linesNet - theoreticalCost) / linesNet) * 100 : null,
-    unmatched: lines.filter((line) => !line.recipeId || !byId.has(line.recipeId)).map((line) => line.name)
+    unmatched: lines.filter((line) => !line.recipeId || !byId.has(line.recipeId)).map((line) => line.name),
+    incomplete: lines.filter((line) => num(line.quantity) > 0 && line.recipeId && byId.has(line.recipeId) && costState(byId.get(line.recipeId) as Recipe) !== "complete")
+      .map((line) => line.name)
   };
 }
 
-export type MenuClass = "star" | "plowhorse" | "puzzle" | "dog";
+/** "nocost": the dish has no ingredient costs, so whether it earns well cannot be told. */
+export type MenuClass = "star" | "plowhorse" | "puzzle" | "dog" | "nocost";
 
 export interface DishAnalysis {
   recipeId: string;
@@ -64,6 +69,10 @@ export interface DishAnalysis {
   /** Net price minus cost: what each dish leaves. */
   margin: number;
   totalMargin: number;
+  /** No ingredient costs: cost and margin are unknown, not zero and the full price. */
+  costMissing: boolean;
+  /** Some ingredients without a cost: the margin reads too high. */
+  costIncomplete: boolean;
   popular: boolean;
   profitable: boolean;
   kind: MenuClass;
@@ -83,16 +92,21 @@ export function analyseMenu(weeks: Pick<SalesWeek, "lines">[], recipes: Recipe[]
     const netPrice = round2(num(recipe.sellingPrice) / (1 + vatOf(recipe, rules) / 100));
     const cost = round2(portionCost(recipe));
     const count = sold.get(recipe.id) ?? 0;
-    return { recipeId: recipe.id, name: recipe.name, sold: count, netPrice, cost, margin: round2(netPrice - cost), totalMargin: round2((netPrice - cost) * count) };
+    const state = costState(recipe);
+    const costMissing = state === "missing";
+    return { recipeId: recipe.id, name: recipe.name, sold: count, netPrice, cost, margin: round2(netPrice - cost), totalMargin: round2((netPrice - cost) * count), costMissing, costIncomplete: state === "partial" };
   });
   const totalSold = rows.reduce((sum, row) => sum + row.sold, 0);
   const popularLine = rows.length ? (1 / rows.length) * 0.7 * 100 : 0;
-  const averageMargin = totalSold ? rows.reduce((sum, row) => sum + row.totalMargin, 0) / totalSold : 0;
+  // The margin to beat comes from the dishes with costs only: one without would count its full price.
+  const costed = rows.filter((row) => !row.costMissing);
+  const costedSold = costed.reduce((sum, row) => sum + row.sold, 0);
+  const averageMargin = costedSold ? costed.reduce((sum, row) => sum + row.totalMargin, 0) / costedSold : 0;
   return rows.map((row) => {
     const mix = totalSold ? (row.sold / totalSold) * 100 : 0;
     const popular = totalSold > 0 && mix >= popularLine;
-    const profitable = row.margin >= averageMargin;
-    const kind: MenuClass = popular ? (profitable ? "star" : "plowhorse") : profitable ? "puzzle" : "dog";
+    const profitable = !row.costMissing && row.margin >= averageMargin;
+    const kind: MenuClass = row.costMissing ? "nocost" : popular ? (profitable ? "star" : "plowhorse") : profitable ? "puzzle" : "dog";
     return { ...row, mix, popular, profitable, kind };
   }).sort((a, b) => b.totalMargin - a.totalMargin);
 }

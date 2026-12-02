@@ -1,4 +1,4 @@
-import { hasCost, margin, portionCost, recipeNetPrice } from "@/lib/recipes/math";
+import { costState, hasCost, margin, portionCost, recipeNetPrice } from "@/lib/recipes/math";
 import { num } from "@/lib/num";
 import type { GpRules, Menu, Recipe } from "@/lib/types";
 
@@ -31,7 +31,8 @@ export function dishesOfMenus(menus: Menu[], menuIds: string[], recipes: Recipe[
 export interface MenuStats {
   dishes: number;
   /** Average cost per portion. */
-  averageCost: number;
+  /** Average cost per portion of the dishes that have costs; null when none has. */
+  averageCost: number | null;
   /** Average selling price. */
   averagePrice: number;
   /** Food cost as a share of net prices, over the dishes with both a price and a cost. */
@@ -43,6 +44,8 @@ export interface MenuStats {
   unpriced: number;
   /** Dishes whose ingredients have no cost yet. */
   uncosted: number;
+  /** Dishes with some ingredients without a cost: they count, but their cost reads too low. */
+  incomplete: number;
 }
 
 export function menuStats(menu: Pick<Menu, "recipeIds">, recipes: Recipe[], rules: Pick<GpRules, "recipeMarginOnNet">): MenuStats {
@@ -53,15 +56,18 @@ export function menuStats(menu: Pick<Menu, "recipeIds">, recipes: Recipe[], rule
   const net = costed.reduce((total, recipe) => total + recipeNetPrice(recipe.sellingPrice, recipe.vat, rules), 0);
   const pricedCost = costed.reduce((total, recipe) => total + portionCost(recipe), 0);
   const average = (rows: Recipe[], read: (recipe: Recipe) => number) => (rows.length ? rows.reduce((total, recipe) => total + read(recipe), 0) / rows.length : 0);
+  const withCost = dishes.filter(hasCost);
   return {
     dishes: dishes.length,
-    averageCost: average(dishes, portionCost),
+    // Dishes without costs would pull the average down to nothing.
+    averageCost: withCost.length ? average(withCost, portionCost) : null,
     averagePrice: average(priced, (recipe) => num(recipe.sellingPrice)),
     foodCostPercent: net > 0 ? (pricedCost / net) * 100 : 0,
     averageMargin: average(costed, (recipe) => margin(recipe, rules)),
     costed: costed.length,
     unpriced: dishes.length - priced.length,
-    uncosted: dishes.filter((recipe) => !hasCost(recipe)).length
+    uncosted: dishes.filter((recipe) => !hasCost(recipe)).length,
+    incomplete: dishes.filter((recipe) => costState(recipe) === "partial").length
   };
 }
 

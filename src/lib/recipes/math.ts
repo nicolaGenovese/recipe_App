@@ -62,6 +62,17 @@ export function recipeCostGaps(recipe: Pick<Recipe, "ingredients">): Ingredient[
   return (recipe.ingredients || []).filter((row) => num(row.quantity) > 0 && num(row.unitCost) <= 0 && !/^(water|acqua)\b/i.test(row.name || ""));
 }
 
+/**
+ * Whether a recipe's cost can be trusted: "missing" when no ingredient has a cost (the cost would
+ * read zero), "partial" when some rows with a quantity have none (the cost reads too low).
+ */
+export type CostState = "complete" | "partial" | "missing";
+
+export function costState(recipe: Pick<Recipe, "ingredients" | "portions">): CostState {
+  if (!hasCost(recipe)) return "missing";
+  return recipeCostGaps(recipe).length ? "partial" : "complete";
+}
+
 const COVERS = ["citrus", "spice", "herb", "berry", "bread", "sea", "night", "peach"];
 /** A stable cover colour for recipes without a photo. */
 export function coverType(recipe: Pick<Recipe, "category" | "name">): string {

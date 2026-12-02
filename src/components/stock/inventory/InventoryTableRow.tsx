@@ -2,7 +2,7 @@
 
 import { num } from "@/lib/num";
 import { KIND_TAGS, productKind } from "@/lib/stock/kind";
-import type { InventoryRow } from "@/lib/stock/inventory";
+import { hasPrice, type InventoryRow } from "@/lib/stock/inventory";
 import type { StockItem } from "@/lib/types";
 import { useApp } from "@/state/AppProvider";
 import { useGuard } from "@/state/actions/useGuard";
@@ -43,8 +43,9 @@ export function InventoryTableRow({ item, row, unit }: { item: StockItem; row: I
       <CountCell value={row.stock} label={t("Giacenza attuale") + " · " + item.name} onCommit={(value) => saveInventoryCell(item.id, "stock", value)} />
       <td className="stock-num">{f.quantity(row.reorder)}</td>
       <td>{row.status === "none" ? "—" : <span className={"stock-status stock-status-" + row.status}>{t(row.status === "reorder" ? "RIORDINA" : "OK")}</span>}</td>
-      <td className="stock-num">{f.money(row.unitCost)}</td>
-      <td className="stock-num stock-value">{f.money(row.value)}</td>
+      {/* No price is not a free product: the cells say it is missing instead of £0.00. */}
+      <td className="stock-num">{hasPrice(item) ? f.money(row.unitCost) : <span className="stock-no-price">{t("senza prezzo")}</span>}</td>
+      <td className="stock-num stock-value">{hasPrice(item) ? f.money(row.value) : "—"}</td>
       <td className="stock-row-actions">
         <button className="card-action" type="button" onClick={() => openDialog({ kind: "stockItem", id: item.id })} aria-label={t("Modifica prodotto")}>↗</button>
         <button className="card-action" type="button" onClick={guard(() => deleteStockItem(item.id))} aria-label={t("Elimina")}>×</button>

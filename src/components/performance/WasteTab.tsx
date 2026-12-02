@@ -28,7 +28,7 @@ export function WasteTab({ weekId }: { weekId: string }) {
                 <td>{log.name}</td>
                 <td>{log.quantity} {unitText(log.unit, t)}</td>
                 <td>{t(REASON_LABELS[log.reason])}</td>
-                <td className="stock-value">{f.money(wasteCost(log))}</td>
+                <td className="stock-value">{log.unitCost > 0 ? f.money(wasteCost(log)) : <span title={t("Costo non indicato: si aggiunge aprendo la registrazione.")}>—</span>}</td>
                 <td>{log.by}</td>
                 <td>{log.notes || "—"}</td>
               </tr>

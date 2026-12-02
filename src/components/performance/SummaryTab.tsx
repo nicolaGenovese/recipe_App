@@ -41,6 +41,9 @@ export function SummaryTab({ weekId }: { weekId: string }) {
             {gap < -2 ? fmt(t("Gli sprechi registrati spiegano {0} della differenza; il resto può venire da porzioni più grandi, prezzi dei fornitori o merce non registrata."), f.money(waste.total)) : null}
           </p>
         ) : null}
+        {sales.theoreticalCost > 0 && sales.incomplete.length ? (
+          <p className="perf-warn">{fmt(t(sales.incomplete.length === 1 ? "{0} piatto venduto ha costi mancanti o incompleti: il costo teorico è più basso del vero e il GP teorico più alto. {1}" : "{0} piatti venduti hanno costi mancanti o incompleti: il costo teorico è più basso del vero e il GP teorico più alto. {1}"), sales.incomplete.length, sales.incomplete.slice(0, 6).join(", ") + (sales.incomplete.length > 6 ? "…" : ""))}</p>
+        ) : null}
         {sales.netSales > 0 && sales.theoreticalCost <= 0 ? <p className="perf-warn">{t("Le ricette vendute non hanno costi degli ingredienti: GP teorico, margini e prime cost non sono affidabili finché non inserisci prezzi e quantità.")}</p> : null}
         {sales.netSales <= 0 ? <p>{t("Inserisci le vendite della settimana per vedere GP teorico e percentuali.")}</p> : null}
         {labour.missingRates.length ? <p className="perf-warn">{fmt(t("Manca il costo orario di: {0}. Inseriscilo nei Turni."), labour.missingRates.join(", "))}</p> : null}

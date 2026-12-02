@@ -18,6 +18,17 @@ describe("sales", () => {
     expect(totals.theoreticalCost).toBe(51);
     expect(totals.theoreticalGp).toBeCloseTo((175 - 51) / 175 * 100, 4);
     expect(totals.unmatched).toEqual(["Mystery"]);
+    expect(totals.incomplete).toEqual([]);
+  });
+
+  it("names the dishes sold without costs, and keeps them out of the margin to beat", () => {
+    const free = { ...dish("soup", "Soup", 7, 0), ingredients: [ing(0)] };
+    const totals = salesTotals(week("w", [{ recipeId: "burger", name: "Beef Burger", quantity: 10 }, { recipeId: "soup", name: "Soup", quantity: 4 }]), [...recipes, free], rules);
+    expect(totals.incomplete).toEqual(["Soup"]);
+    const rows = analyseMenu([week("w", [{ recipeId: "burger", name: "", quantity: 50 }, { recipeId: "soup", name: "", quantity: 50 }, { recipeId: "pie", name: "", quantity: 2 }])], [...recipes, free], rules);
+    const soup = rows.find((row) => row.recipeId === "soup");
+    expect(soup).toMatchObject({ kind: "nocost", costMissing: true, profitable: false });
+    expect(rows.find((row) => row.recipeId === "burger")?.kind).toBe("star");
   });
 
   it("classifies dishes as stars, plowhorses, puzzles and dogs", () => {

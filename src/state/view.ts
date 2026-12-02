@@ -31,12 +31,14 @@ export interface StockViewState {
   /** "" for every product, otherwise only food, cleaning or supplies. */
   inventoryKind: "" | ProductKind;
   inventoryReorderOnly: boolean;
+  /** Only the products with no price: they count as zero in stock value and recipe costs. */
+  inventoryNoPrice: boolean;
   inventorySort: { key: InventorySortKey; dir: 1 | -1 };
 }
 
 export const INITIAL_VIEW: ViewState = { filter: "all", menuId: null, category: ALL_CATEGORIES, query: "", sort: "updated", page: 1, pageSize: 9, layout: "list" };
 
 export const INITIAL_STOCK_VIEW: StockViewState = {
-  tab: "reports", open: [], page: 1, deliveryQuery: "", inventoryQuery: "", inventoryGroup: "", inventoryKind: "", inventoryReorderOnly: false,
+  tab: "reports", open: [], page: 1, deliveryQuery: "", inventoryQuery: "", inventoryGroup: "", inventoryKind: "", inventoryReorderOnly: false, inventoryNoPrice: false,
   inventorySort: { key: "code", dir: 1 }
 };

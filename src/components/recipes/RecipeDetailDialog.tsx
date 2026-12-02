@@ -1,5 +1,6 @@
 "use client";
 
+import { CostValue } from "@/components/recipes/CostValue";
 import { unitText } from "@/lib/stock/units";
 import { useRecipeRights } from "@/state/useRights";
 import { AllergenTags, Callout, MetricTile } from "@/components/ui/bits";
@@ -73,10 +74,10 @@ export function RecipeDetailDialog({ id }: { id: string }) {
       <div className="detail-body">
         {gaps.length ? <Callout title={t("Costo incompleto")}>{fmt(t("Senza costo: {0}."), gaps.map((row) => row.name).join(", "))}</Callout> : null}
         <div className="pill-metrics cost-only">
-          <MetricTile label={t("Costo totale")}>{f.money(totalCost(recipe))}</MetricTile>
-          <MetricTile label={t("Costo / porzione")}>{f.money(portionCost(recipe))}</MetricTile>
+          <MetricTile label={t("Costo totale")}><CostValue recipe={recipe} value={totalCost(recipe)} /></MetricTile>
+          <MetricTile label={t("Costo / porzione")}><CostValue recipe={recipe} value={portionCost(recipe)} /></MetricTile>
           <MetricTile label={t("Prezzo vendita")}>{f.money(recipe.sellingPrice)}</MetricTile>
-          <MetricTile label={t("Margine teorico")}>{hasCost(recipe) ? <>{margin(recipe, gpRules).toFixed(1)}<small>%</small></> : <span className="metric-missing" title={t("Gli ingredienti non hanno ancora un costo: il margine non si può calcolare.")}>{t("Costo mancante")}</span>}</MetricTile>
+          <MetricTile label={t("Margine teorico")} foot={gaps.length && hasCost(recipe) ? <small className="field-hint">{t("Costo incompleto: il margine vero è più basso.")}</small> : undefined}>{hasCost(recipe) ? <>{margin(recipe, gpRules).toFixed(1)}<small>%</small></> : <span className="metric-missing" title={t("Gli ingredienti non hanno ancora un costo: il margine non si può calcolare.")}>{t("Costo mancante")}</span>}</MetricTile>
         </div>
         <div className="detail-two-col">
           <div>

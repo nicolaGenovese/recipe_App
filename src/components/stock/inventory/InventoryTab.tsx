@@ -3,7 +3,7 @@
 import { InventoryTableRow } from "@/components/stock/inventory/InventoryTableRow";
 import { Callout, MetricTile } from "@/components/ui/bits";
 import { CheckPill } from "@/components/ui/Field";
-import { inventoryRow } from "@/lib/stock/inventory";
+import { hasPrice, inventoryRow } from "@/lib/stock/inventory";
 import { isFood, KIND_LABELS, PRODUCT_KINDS, productKind, type ProductKind } from "@/lib/stock/kind";
 import { INVENTORY_COLUMNS, sortInventory } from "@/lib/stock/inventory-sort";
 import { MEASURE_LABELS } from "@/lib/stock/sources";
@@ -11,17 +11,20 @@ import { useApp } from "@/state/AppProvider";
 import type { InventorySortKey } from "@/state/view";
 
 export function InventoryTab() {
-  const { data, stockView, setStockView, openDialog, f, t } = useApp();
-  const { inventoryQuery, inventoryGroup, inventoryKind, inventoryReorderOnly, inventorySort } = stockView;
+  const { data, stockView, setStockView, openDialog, f, t, fmt } = useApp();
+  const { inventoryQuery, inventoryGroup, inventoryKind, inventoryReorderOnly, inventoryNoPrice, inventorySort } = stockView;
   const all = data.stockItems.map((item) => ({ item, data: inventoryRow(item, data.stockReports, data.stockDeliveries) }));
   const groups = Array.from(new Set(data.stockItems.map((item) => item.group).filter(Boolean))).sort((a, b) => a.localeCompare(b));
   const query = inventoryQuery.trim().toLocaleLowerCase();
   const unitLabel = (item: { measurement: string }) => t(MEASURE_LABELS[item.measurement] || item.measurement || "");
 
   const nonFoodValue = all.filter((row) => !isFood(row.item)).reduce((total, row) => total + row.data.value, 0);
+  // Products without a price count as zero: the total value is too low until they get one.
+  const unpriced = all.filter((row) => !hasPrice(row.item)).length;
 
   const rows = sortInventory(all.filter(({ item, data: row }) => (!inventoryGroup || item.group === inventoryGroup) &&
     (!inventoryKind || productKind(item) === inventoryKind) &&
+    (!inventoryNoPrice || !hasPrice(item)) &&
     (!query || [item.code, item.name, item.supplier, item.group].join(" ").toLocaleLowerCase().includes(query)) &&
     (!inventoryReorderOnly || row.status === "reorder")), inventorySort.key, inventorySort.dir, unitLabel);
 
@@ -30,7 +33,11 @@ export function InventoryTab() {
   return (
     <>
       <div className="pill-metrics stock-inv-metrics">
-        <MetricTile label={t("Valore totale")} foot={nonFoodValue ? <small className="field-hint">{t("di cui non alimentari") + " " + f.money(nonFoodValue)}</small> : undefined}>
+        <MetricTile label={t("Valore totale")} foot={nonFoodValue || unpriced ? (
+          <small className="field-hint">
+            {[nonFoodValue ? t("di cui non alimentari") + " " + f.money(nonFoodValue) : "", unpriced ? fmt(t(unpriced === 1 ? "{0} prodotto senza prezzo non conta" : "{0} prodotti senza prezzo non contano"), unpriced) : ""].filter(Boolean).join(" · ")}
+          </small>
+        ) : undefined}>
           {f.money(all.reduce((total, row) => total + row.data.value, 0))}
         </MetricTile>
         <MetricTile label={t("Prodotti da riordinare")}>{all.filter((row) => row.data.status === "reorder").length}</MetricTile>
@@ -46,6 +53,7 @@ export function InventoryTab() {
           {PRODUCT_KINDS.map((kind) => <option key={kind} value={kind}>{t(KIND_LABELS[kind])}</option>)}
         </select>
         <CheckPill checked={inventoryReorderOnly} onChange={(checked) => setStockView({ inventoryReorderOnly: checked })}>{t("Solo da riordinare")}</CheckPill>
+        {unpriced || inventoryNoPrice ? <CheckPill checked={inventoryNoPrice} onChange={(checked) => setStockView({ inventoryNoPrice: checked })}>{fmt(t("Senza prezzo ({0})"), unpriced)}</CheckPill> : null}
         <button className="button button-primary" type="button" onClick={() => openDialog({ kind: "stockItem" })}>{t("Nuovo prodotto")}</button>
       </div>
       <Callout title={t("Conteggio")}>{t("Le celle gialle si salvano da sole. Una giacenza corretta qui vale finché non invii un nuovo report; le consegne successive si sommano. ⚠ accanto a un nome: c'è una nota da controllare (passaci sopra o apri il prodotto).")}</Callout>
@@ -73,7 +81,7 @@ export function InventoryTab() {
                 <td colSpan={11} className="stock-empty">
                   {all.length ? <>
                     <span>{t("Nessun prodotto con questi filtri.")}</span>{" "}
-                    <button type="button" className="link-button" onClick={() => setStockView({ inventoryQuery: "", inventoryGroup: "", inventoryKind: "", inventoryReorderOnly: false })}>{t("Azzera i filtri")}</button>
+                    <button type="button" className="link-button" onClick={() => setStockView({ inventoryQuery: "", inventoryGroup: "", inventoryKind: "", inventoryReorderOnly: false, inventoryNoPrice: false })}>{t("Azzera i filtri")}</button>
                   </> : <>
                     <span>{t("Ancora nessun prodotto in magazzino. Si creano da soli registrando una consegna (anche fotografando la fattura), oppure uno alla volta con Nuovo prodotto.")}</span>{" "}
                     <button type="button" className="link-button" onClick={() => { setStockView({ tab: "deliveries" }); openDialog({ kind: "stockDelivery" }); }}>{t("Registra una consegna")}</button>

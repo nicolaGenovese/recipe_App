@@ -37,6 +37,9 @@ export interface InventoryRow {
   value: number;
 }
 
+/** A product with a price: without one it counts as zero in stock value, reports and recipe costs. */
+export const hasPrice = (item: Pick<StockItem, "price">): boolean => num(item.price) > 0;
+
 export function inventoryRow(source: StockItem, reports: StockReport[], deliveries: StockDelivery[] = []): InventoryRow {
   const stock = currentQuantity(source, reports, deliveries);
   const par = num(source.parLevel);

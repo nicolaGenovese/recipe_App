@@ -9,7 +9,8 @@ export const CLASS_LABELS: Record<MenuClass, [string, string]> = {
   star: ["Star", "Vende molto e rende bene: tienilo così."],
   plowhorse: ["Cavallo da tiro", "Vende molto ma rende poco: rivedi porzione, costo o prezzo."],
   puzzle: ["Enigma", "Rende bene ma vende poco: mettilo in evidenza o cambia descrizione."],
-  dog: ["Cane", "Vende poco e rende poco: valuta di toglierlo."]
+  dog: ["Cane", "Vende poco e rende poco: valuta di toglierlo."],
+  nocost: ["Senza costi", "Mancano i costi degli ingredienti: non si può dire se rende."]
 };
 
 /** Which dishes sell and which pay, over the last weeks of sales. */
@@ -51,9 +52,12 @@ export function MenuAnalysisTab({ weekId }: { weekId: string }) {
                 <td>{row.sold}</td>
                 <td>{row.mix.toFixed(1)}%</td>
                 <td className="stock-value">{f.money(row.netPrice)}</td>
-                <td className="stock-value">{f.money(row.cost)}</td>
-                <td className="stock-value">{f.money(row.margin)}</td>
-                <td className="stock-value">{f.money(row.totalMargin)}</td>
+                <td className="stock-value">
+                  {row.costMissing ? "—" : f.money(row.cost)}
+                  {row.costIncomplete ? <span className="cost-partial" role="img" title={t("Alcuni ingredienti non hanno un costo: il margine vero è più basso.")} aria-label={t("Alcuni ingredienti non hanno un costo: il margine vero è più basso.")}>⚠</span> : null}
+                </td>
+                <td className="stock-value">{row.costMissing ? "—" : f.money(row.margin)}</td>
+                <td className="stock-value">{row.costMissing ? "—" : f.money(row.totalMargin)}</td>
                 <td><b className={"perf-class " + row.kind} title={t(CLASS_LABELS[row.kind][1])}>{t(CLASS_LABELS[row.kind][0])}</b></td>
               </tr>
             ))}
@@ -61,7 +65,7 @@ export function MenuAnalysisTab({ weekId }: { weekId: string }) {
           </tbody>
         </table>
       </div>
-      <p className="field-hint">{t("Un piatto è popolare se vende almeno il 70% della quota media; rende bene se il suo margine è almeno la media pesata sulle vendite. Senza i costi degli ingredienti il margine è il prezzo netto.")}</p>
+      <p className="field-hint">{t("Un piatto è popolare se vende almeno il 70% della quota media; rende bene se il suo margine è almeno la media pesata sulle vendite. I piatti senza costi degli ingredienti non entrano nella media e restano «Senza costi».")}</p>
     </div>
   );
 }

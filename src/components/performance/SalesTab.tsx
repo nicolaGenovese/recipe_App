@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { dishesOfMenus } from "@/lib/menus/menus";
 import { num } from "@/lib/num";
 import { lineCost, lineNetRevenue, parseSalesCsv, salesTotals } from "@/lib/performance/sales";
+import { hasCost } from "@/lib/recipes/math";
 import type { SalesLine, SalesWeek } from "@/lib/types";
 import { useApp } from "@/state/AppProvider";
 import { useGuard } from "@/state/actions/useGuard";
@@ -56,7 +57,7 @@ function TillSales({ week }: { week: SalesWeek }) {
                   <td className="stock-value">{line.revenue === null || line.revenue === undefined ? "—" : f.money(line.revenue)}</td>
                   <td className="stock-value">{recipe ? f.money(recipe.sellingPrice) : "—"}</td>
                   <td className="stock-value">{f.money(lineNetRevenue(line, recipe, gpRules))}</td>
-                  <td className="stock-value">{recipe ? f.money(lineCost(line, recipe)) : "—"}</td>
+                  <td className="stock-value">{recipe && hasCost(recipe) ? f.money(lineCost(line, recipe)) : "—"}</td>
                 </tr>
               );
             })}
@@ -150,7 +151,7 @@ function TypedSales({ weekId }: { weekId: string }) {
                   <td><input type="number" min="0" step="0.01" value={row.revenue} aria-label={t("Incasso") + " · " + row.name} onChange={(event) => change(row.key, { revenue: event.target.value })} /></td>
                   <td className="stock-value">{recipe ? f.money(recipe.sellingPrice) : "—"}</td>
                   <td className="stock-value">{line.quantity ? f.money(lineNetRevenue(line, recipe, gpRules)) : "—"}</td>
-                  <td className="stock-value">{line.quantity && recipe ? f.money(lineCost(line, recipe)) : "—"}</td>
+                  <td className="stock-value">{line.quantity && recipe && hasCost(recipe) ? f.money(lineCost(line, recipe)) : "—"}</td>
                 </tr>
               );
             })}

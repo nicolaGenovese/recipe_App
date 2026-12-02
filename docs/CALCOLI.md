@@ -12,6 +12,10 @@ Tutte le formule sono in `src/lib/` e coperte dai test (`npm test`).
 - Peso e volume usano la stessa scala: 1 g = 1 ml, cl = 10, tsp = 5, tbsp = 15, oz = 28,35 g, lb = 453,6 g, fl oz = 28,41 ml, pint = 568,3 ml (misure UK). Le unità che non si convertono (per esempio pz verso kg) mantengono il costo scritto a mano, e la scheda segnala il costo incompleto.
 - Le unità scritte come parole italiane (`pz`, `porz`, `mazzo`, `confezione`) si salvano così, perché il codice le usa come chiavi, e si **mostrano nella lingua di chi legge**: in inglese pc, ptn, bunch e pack (`unitText` in `lib/stock/units.ts`). Scritte a mano, anche le forme inglesi (pc, pcs, piece, each, ptn, portion, bunch, pack) valgono come le italiane nei calcoli.
 - L'acqua non conta mai come costo mancante.
+- **Costo mancante o incompleto** (`costState`): «mancante» se nessun ingrediente ha un costo, «incompleto» se qualche riga con una quantità non ce l'ha. Un costo mancante si mostra «—», mai £0.00, e il margine dice «Costo mancante»; un costo incompleto si mostra con ⚠ e il margine avvisa che quello vero è più basso. Nell'ordinamento per costo le ricette senza costi vanno in fondo.
+- **Medie**: il costo medio per porzione (pagina Ricette e menu) conta solo le ricette con i costi; senza nessuna è «—». Food cost e margine medio del menu lasciano fuori i piatti senza costi, e il menu segnala quanti piatti non hanno costi e quanti li hanno incompleti.
+- **Prodotti senza prezzo** (`hasPrice` in `lib/stock/inventory.ts`): valgono zero in giacenza, fatture e ricette. L'Inventario li mostra «senza prezzo», li conta sotto il valore totale e li filtra con «Senza prezzo»; il report di magazzino avvisa quando ne conta qualcuno, perché giacenza e GP vengono incompleti.
+- **Andamento**: il riepilogo avvisa quando piatti venduti hanno costi mancanti o incompleti (il costo teorico viene basso, il GP teorico alto). Nell'analisi menu un piatto senza costi è «Senza costi», con costo e margini «—», e non entra nella media che decide chi rende bene; con costi incompleti ha ⚠. Uno spreco senza costo si mostra «—».
 
 ## Scheda prodotto: costo nelle ricette — `lib/stock/preview.ts`
 

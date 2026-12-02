@@ -40,6 +40,7 @@
 .stock-inventory th, .stock-inventory td { padding-right: 8px; padding-left: 8px; }
 .stock-sortable[aria-sort='ascending'] .stock-sort, .stock-sortable[aria-sort='descending'] .stock-sort, .stock-sortable[aria-sort='ascending'] .stock-sort-mark, .stock-sortable[aria-sort='descending'] .stock-sort-mark { color: var(--green-dark); }
 .stock-inv-warn { color: #6e441a; cursor: help; font-weight: 400; }
+.stock-no-price { color: #7a432f; font-size: 12px; font-weight: 650; }
 /* Cleaning products and supplies: a tag after the name, in stock lists and in the delivery rows. */
 .kind-tag { display: inline-flex; align-items: center; min-height: 19px; padding: 0 7px; border-radius: 5px; font-size: 12px; font-weight: 670; letter-spacing: .1px; vertical-align: 1px; white-space: nowrap; }
 .kind-cleaning { color: #1f3f63; background: #e6eef7; }
@@ -97,3 +98,4 @@
 .product-preview.bad .product-preview-main { color: #843523; }
 .product-preview-warning { color: #7a2a18; }
 .product-preview-warning button { margin-left: 4px; padding: 2px 8px; border: 1px solid #e8a493; border-radius: 999px; color: #7a2a18; background: #fff; font-size: 13px; cursor: pointer; }
+.stock-report-warning { margin: 12px 0; padding: 10px 12px; border: 1px solid #e8c9bd; border-left: 4px solid #a2512f; border-radius: 6px; color: #7a432f; background: #fdf5f1; font-size: 14px; }

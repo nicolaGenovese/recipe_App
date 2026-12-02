@@ -39,7 +39,7 @@ export function MenuCard({ menu }: { menu: Menu }) {
       </header>
       <div className="menu-stats">
         <div><span>{t("Piatti")}</span><strong>{stats.dishes}</strong></div>
-        <div className="cost-only"><span>{t("Costo medio")}</span><strong>{f.money(stats.averageCost)}</strong></div>
+        <div className="cost-only"><span>{t("Costo medio")}</span><strong>{stats.averageCost === null ? "—" : f.money(stats.averageCost)}</strong></div>
         <div className="cost-only"><span>{t("Prezzo medio")}</span><strong>{stats.averagePrice ? f.money(stats.averagePrice) : "—"}</strong></div>
         <div className="cost-only"><span>{t("Food cost")}</span><strong>{stats.foodCostPercent ? stats.foodCostPercent.toFixed(1) + "%" : "—"}</strong></div>
         <div className={"cost-only" + (lowMargin ? " warn" : "")}><span>{t("Margine medio")}</span><strong>{stats.costed ? stats.averageMargin.toFixed(1) + "%" : "—"}</strong></div>
@@ -53,6 +53,7 @@ export function MenuCard({ menu }: { menu: Menu }) {
           </button>
           {stats.unpriced ? <span className="menu-flag">{fmt(t("{0} senza prezzo"), stats.unpriced)}</span> : null}
           {stats.uncosted ? <span className="menu-flag">{fmt(t("{0} senza costi"), stats.uncosted)}</span> : null}
+          {stats.incomplete ? <span className="menu-flag" title={t("Alcuni ingredienti non hanno un costo: food cost e margine sono più favorevoli del vero.")}>{fmt(t("{0} con costi incompleti"), stats.incomplete)}</span> : null}
         </div>
       ) : null}
       <ul className="menu-dishes">

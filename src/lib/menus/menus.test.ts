@@ -44,6 +44,8 @@ describe("menus", () => {
     expect(stats).toMatchObject({ costed: 1, uncosted: 1, unpriced: 0 });
     expect(stats.averageMargin).toBeCloseTo(70);
     const none = menuStats({ recipeIds: ["b"] }, [dish("b", 0, 8)], { recipeMarginOnNet: true });
-    expect(none).toMatchObject({ costed: 0, averageMargin: 0, foodCostPercent: 0 });
+    expect(none).toMatchObject({ costed: 0, averageMargin: 0, foodCostPercent: 0, averageCost: null });
+    // The average cost leaves out the dishes without costs instead of counting them as zero.
+    expect(stats.averageCost).toBeCloseTo(3);
   });
 });

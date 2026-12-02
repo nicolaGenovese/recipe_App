@@ -23,6 +23,7 @@
 .perf-class.plowhorse { color: #0c447c; background: #e6f1fb; }
 .perf-class.puzzle { color: #633806; background: #faeeda; }
 .perf-class.dog { color: #792a18; background: #f7d9cf; }
+.perf-class.nocost { color: #33372f; background: #e4e7de; }
 .perf-print { display: none; }
 .perf-days { margin-bottom: 14px; }
 .perf-days h3, .perf-days h4 { margin: 0 0 8px; color: #45513f; font-size: 13px; }

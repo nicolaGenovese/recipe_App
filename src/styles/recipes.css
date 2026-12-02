@@ -60,6 +60,9 @@
 .card-stat svg { width: 13px; height: 13px; color: #4b4f46; }
 .card-cost { color: #414b3d; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .card-cost small { color: #4c4f4a; font-size: 12px; font-weight: 450; }
+/* A cost that cannot be trusted: a dash when missing, a mark when some ingredients have no cost. */
+.cost-missing { color: #4a4f46; }
+.cost-partial { margin-left: 3px; color: #7a432f; font-size: .9em; cursor: help; }
 .card-actions { display: flex; align-items: center; gap: 1px; }
 .card-action { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 7px; color: #4b4f47; background: transparent; font-size: 15px; cursor: pointer; }
 .card-action:hover:not(:disabled) { color: var(--green-dark); background: #eef1e8; }

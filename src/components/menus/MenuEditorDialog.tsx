@@ -117,7 +117,7 @@ export function MenuEditorDialog({ id }: { id?: string }) {
 
           <div className="pill-metrics menu-editor-metrics">
             <MetricTile label={t("Piatti")}>{stats.dishes}</MetricTile>
-            <MetricTile label={t("Costo medio")}>{f.money(stats.averageCost)}</MetricTile>
+            <MetricTile label={t("Costo medio")}>{stats.averageCost === null ? "—" : f.money(stats.averageCost)}</MetricTile>
             <MetricTile label={t("Food cost")}>{stats.foodCostPercent ? stats.foodCostPercent.toFixed(1) + "%" : "—"}</MetricTile>
             <MetricTile label={t("Margine medio")}>{stats.costed ? stats.averageMargin.toFixed(1) + "%" : "—"}</MetricTile>
           </div>

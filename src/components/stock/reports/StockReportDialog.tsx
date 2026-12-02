@@ -28,6 +28,8 @@ export function StockReportDialog({ id }: { id: string }) {
   const last = latestSubmitted(data.stockReports);
   const canReopen = !editable && last?.id === report.id && !draftReport(data.stockReports);
   const period = f.stockDate(report.dateFrom) + " – " + f.stockDate(report.dateTo);
+  // Lines counted or received without a price are worth nothing here: stock value and GP read wrong.
+  const unpriced = current.lines.filter((line) => num(line.price) <= 0 && [line.opening, line.closing, line.invoiceQty, line.receivedQty].some((value) => num(value) > 0));
 
   const setField = (field: "netSales" | "transfer", value: string) => setReport({ ...report, [field]: num(value) });
   const setLine = (itemId: string, field: string, value: number) =>
@@ -74,6 +76,12 @@ export function StockReportDialog({ id }: { id: string }) {
             {summary.nonFood ? " " + fmt(t("Pulizia e materiali di consumo restano fuori: {0} usati nel periodo (apertura {1} + fatture {2} − chiusura {3})."),
               f.money(summary.nonFood.used), f.money(summary.nonFood.opening), f.money(summary.nonFood.invoices), f.money(summary.nonFood.closing)) : null}
           </Callout>
+          {unpriced.length ? (
+            <p className="stock-report-warning" role="status">
+              {fmt(t(unpriced.length === 1 ? "{0} prodotto contato senza prezzo vale zero: giacenza, fatture e GP sono incompleti." : "{0} prodotti contati senza prezzo valgono zero: giacenza, fatture e GP sono incompleti."), unpriced.length)}{" "}
+              {unpriced.slice(0, 6).map((line) => line.name).join(", ")}{unpriced.length > 6 ? "…" : ""}
+            </p>
+          ) : null}
           {editable ? <Callout title={t("Consegne")}>{t("Le consegne registrate sono già incluse. In Qtà fattura inserisci solo eventuali aggiunte a mano.")}</Callout> : null}
           {supplierNames(current.lines).map((supplier, index) => (
             <SupplierSection key={supplier} lines={current.lines} supplier={supplier} total={totals[index].total} editable={editable} onLine={setLine} />

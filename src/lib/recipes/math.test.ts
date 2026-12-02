@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allergens, margin, portionCost, recipeCostGaps, suggestPrice, totalCost } from "@/lib/recipes/math";
+import { allergens, costState, margin, portionCost, recipeCostGaps, suggestPrice, totalCost } from "@/lib/recipes/math";
 import type { Ingredient, Recipe } from "@/lib/types";
 
 const row = (over: Partial<Ingredient> = {}): Ingredient => ({ type: "Prodotto", name: "Burro", supplier: "", quantity: 0.5, unit: "kg", unitCost: 8, allergens: ["Latte"], kcal: 0, ...over });
@@ -20,6 +20,13 @@ describe("recipe costs", () => {
     expect(margin(recipe(), { recipeMarginOnNet: false })).toBeCloseTo(86.36, 1);
     expect(suggestPrice(recipe(), { recipeMarginOnNet: true })).toBeCloseTo(5.5);
     expect(suggestPrice(recipe(), { recipeMarginOnNet: false })).toBeCloseTo(5);
+  });
+
+  it("tells a complete cost from a partial or a missing one", () => {
+    expect(costState(recipe())).toBe("complete");
+    expect(costState(recipe({ ingredients: [row(), row({ name: "Farina", unitCost: 0 })] }))).toBe("partial");
+    expect(costState(recipe({ ingredients: [row({ unitCost: 0 })] }))).toBe("missing");
+    expect(costState(recipe({ ingredients: [] }))).toBe("missing");
   });
 
   it("lists lines without a cost, except water", () => {
@@ -74,5 +81,16 @@ describe("an empty recipe list says why", () => {
     expect(emptyReason(recipes, view({ filter: "menu" }), menus)).toBe("menus");
     expect(emptyReason(recipes, view({ filter: "menu", menuId: "m" }), menus)).toBe("menu");
     expect(emptyReason(recipes, view({ filter: "archive", query: "pizza" }), menus)).toBe("bases");
+  });
+});
+
+describe("sorting by cost", () => {
+  const priced = (id: string, cost: number) => ({ id, name: id, category: "", portions: 1, archivedBatch: false, sellingPrice: 0, ingredients: cost ? [{ type: "Prodotto" as const, name: "x", supplier: "", quantity: 1, unit: "kg", unitCost: cost, allergens: [], kcal: 0 }] : [] });
+  const list = [priced("none", 0), priced("cheap", 1), priced("dear", 5)];
+  const order = (sort: "cost-low" | "cost-high") => visibleRecipes(list, { filter: "all", menuId: null, category: ALL_CATEGORIES, query: "", sort }).map((recipe) => recipe.id);
+
+  it("puts recipes without costs last, cheapest or dearest first", () => {
+    expect(order("cost-low")).toEqual(["cheap", "dear", "none"]);
+    expect(order("cost-high")).toEqual(["dear", "cheap", "none"]);
   });
 });

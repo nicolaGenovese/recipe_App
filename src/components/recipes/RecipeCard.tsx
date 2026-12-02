@@ -1,5 +1,6 @@
 "use client";
 
+import { CostValue } from "@/components/recipes/CostValue";
 import { useRecipeRights } from "@/state/useRights";
 import { PlateIcon } from "@/components/ui/icons";
 import { allergens, coverType, hasImage, portionCost, portionsOf } from "@/lib/recipes/math";
@@ -40,7 +41,7 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
           <span className="card-stat">♙ {countLabel(t, portionsOf(recipe), "porzione", "porzioni")}</span>
           <span className="card-stat">◇ {countLabel(t, allergens(recipe).length, "allergene", "allergeni")}</span>
           <span className="card-actions">
-            <span className="card-cost cost-only">{f.money(portionCost(recipe))} <small>/ {t("porz.")}</small></span>
+            <span className="card-cost cost-only"><CostValue recipe={recipe} value={portionCost(recipe)} /> <small>/ {t("porz.")}</small></span>
             <button className="card-action" type="button" onClick={guard(() => cloneRecipe(recipe.id))} aria-label={t("Duplica ricetta")}>⧉</button>
             {rights.canEdit(recipe) ? <button className="card-action" type="button" onClick={() => openDialog({ kind: "recipeEditor", recipe })} aria-label={t("Modifica ricetta")}>↗</button> : null}
           </span>

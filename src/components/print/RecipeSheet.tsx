@@ -2,7 +2,7 @@
 
 import { allergenStatus } from "@/lib/recipes/allergens";
 import { BASE } from "@/lib/recipes/catalog";
-import { hasCost, hasImage, margin, portionsOf, totalCost } from "@/lib/recipes/math";
+import { costState, hasCost, hasImage, margin, portionsOf, recipeCostGaps, totalCost } from "@/lib/recipes/math";
 import { methodSteps, printQuantity, printScale, scaledRow } from "@/lib/recipes/print";
 import { countLabel } from "@/lib/i18n";
 import { num } from "@/lib/num";
@@ -71,7 +71,7 @@ export function RecipeSheet({ recipe, portions, costs, image }: { recipe: Recipe
                   <tr key={index}>
                     <td className="sheet-qty">{num(row.quantity) ? printQuantity(row.quantity, f.locale) + " " + unitText(row.unit, t) : ""}</td>
                     <td>{row.name}{row.type === BASE ? <small> · {t("base")}</small> : null}</td>
-                    {costs ? <td className="sheet-cost">{f.money(num(row.quantity) * num(row.unitCost))}</td> : null}
+                    {costs ? <td className="sheet-cost">{num(row.unitCost) > 0 ? f.money(num(row.quantity) * num(row.unitCost)) : "—"}</td> : null}
                   </tr>
                 ))}
               </tbody>
@@ -89,11 +89,14 @@ export function RecipeSheet({ recipe, portions, costs, image }: { recipe: Recipe
       {recipe.notes ? <Part title={t("Note")}><Lines text={recipe.notes} /></Part> : null}
       {costs ? (
         <Part title={t("Costi")} className="sheet-costs">
-          <p>
-            {t("Costo totale")} {f.money(totalCost({ ingredients: rows }))} · {t("Costo / porzione")} {f.money(totalCost(recipe) / base)}
-            {num(recipe.sellingPrice) ? " · " + t("Prezzo vendita") + " " + f.money(recipe.sellingPrice) : ""}
-            {num(recipe.sellingPrice) && hasCost(recipe) ? " · " + t("Margine teorico") + " " + margin(recipe, gpRules).toFixed(1) + "%" : ""}
-          </p>
+          {costState(recipe) === "missing" ? <p>{t("Costo mancante: gli ingredienti non hanno ancora un costo.")}</p> : (
+            <p>
+              {t("Costo totale")} {f.money(totalCost({ ingredients: rows }))} · {t("Costo / porzione")} {f.money(totalCost(recipe) / base)}
+              {num(recipe.sellingPrice) ? " · " + t("Prezzo vendita") + " " + f.money(recipe.sellingPrice) : ""}
+              {num(recipe.sellingPrice) && hasCost(recipe) ? " · " + t("Margine teorico") + " " + margin(recipe, gpRules).toFixed(1) + "%" : ""}
+              {costState(recipe) === "partial" ? " · " + fmt(t(recipeCostGaps(recipe).length === 1 ? "Costo incompleto: {0} ingrediente senza costo" : "Costo incompleto: {0} ingredienti senza costo"), recipeCostGaps(recipe).length) : ""}
+            </p>
+          )}
         </Part>
       ) : null}
 

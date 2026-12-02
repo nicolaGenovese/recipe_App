@@ -65,7 +65,7 @@ export function RecipePickerDialog() {
                 <input type="checkbox" checked={state.checked} aria-label={fmt(t("Seleziona {0}"), source.name)} onChange={(event) => setPick(source.id, { checked: event.target.checked })} />
                 <div><strong>{source.name}</strong><small>{t(source.supplier) || "—"}</small></div>
                 <span>{f.quantity(available)} {unitText(source.recipeUnit, t)}</span>
-                <span>{f.money(cost)}</span>
+                <span>{cost > 0 ? f.money(cost) : t("senza prezzo")}</span>
                 <span className="stock-pick-qty">
                   <input type="number" min="0" step="0.001" value={state.quantity} aria-label={t("Quantità in ricetta") + " · " + source.name}
                     className={state.checked && num(state.quantity) > available ? "stock-over" : ""}

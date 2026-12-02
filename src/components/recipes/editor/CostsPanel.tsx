@@ -3,8 +3,9 @@
 import type { FormPatch } from "@/components/recipes/editor/RecipeEditorDialog";
 import { Callout, MetricTile } from "@/components/ui/bits";
 import { TextField } from "@/components/ui/Field";
+import { CostValue } from "@/components/recipes/CostValue";
 import { ingredientFromDraft, type RecipeForm } from "@/lib/recipes/form";
-import { calories, hasCost, margin, portionCost, portionsOf, suggestPrice, totalCost } from "@/lib/recipes/math";
+import { calories, hasCost, margin, portionCost, portionsOf, recipeCostGaps, suggestPrice, totalCost } from "@/lib/recipes/math";
 import { num } from "@/lib/num";
 import { useApp } from "@/state/AppProvider";
 
@@ -21,10 +22,10 @@ export function CostsPanel({ form, patch }: { form: RecipeForm; patch: FormPatch
       <div className="form-section">
         <h3 className="form-section-title">{t("Prezzo e margine")} <small>{t("calcolo per porzione")}</small></h3>
         <div className="pill-metrics">
-          <MetricTile label={t("Costo ricetta")}>{f.money(totalCost(recipe))}</MetricTile>
-          <MetricTile label={t("Costo / porzione")}>{f.money(portionCost(recipe))}</MetricTile>
-          <MetricTile label={t("Margine teorico")}>{hasCost(recipe) ? <>{margin(recipe, gpRules).toFixed(1)}<small>%</small></> : <span className="metric-missing" title={t("Gli ingredienti non hanno ancora un costo: il margine non si può calcolare.")}>{t("Costo mancante")}</span>}</MetricTile>
-          <MetricTile label={t("Prezzo suggerito")}>{f.money(suggestPrice(recipe, gpRules))}</MetricTile>
+          <MetricTile label={t("Costo ricetta")}><CostValue recipe={recipe} value={totalCost(recipe)} /></MetricTile>
+          <MetricTile label={t("Costo / porzione")}><CostValue recipe={recipe} value={portionCost(recipe)} /></MetricTile>
+          <MetricTile label={t("Margine teorico")} foot={recipeCostGaps(recipe).length && hasCost(recipe) ? <small className="field-hint">{t("Costo incompleto: il margine vero è più basso.")}</small> : undefined}>{hasCost(recipe) ? <>{margin(recipe, gpRules).toFixed(1)}<small>%</small></> : <span className="metric-missing" title={t("Gli ingredienti non hanno ancora un costo: il margine non si può calcolare.")}>{t("Costo mancante")}</span>}</MetricTile>
+          <MetricTile label={t("Prezzo suggerito")}>{hasCost(recipe) ? f.money(suggestPrice(recipe, gpRules)) : "—"}</MetricTile>
         </div>
         <div className="form-grid cols-3">
           <TextField label={t("Prezzo vendita, IVA inclusa")} name="sellingPrice" type="number" step=".01" value={form.sellingPrice} onChange={(sellingPrice) => patch({ sellingPrice })} />
