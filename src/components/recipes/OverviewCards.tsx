@@ -1,14 +1,15 @@
 "use client";
 
-import { portionCost } from "@/lib/recipes/math";
+import { hasCost, portionCost } from "@/lib/recipes/math";
 import { useApp } from "@/state/AppProvider";
 
 export function OverviewCards() {
   const { data, onMenu, f, t, fmt } = useApp();
   const activeMenus = data.menus.filter((menu) => menu.active).length;
   const recipes = data.recipes;
-  const costed = recipes.filter((recipe) => (recipe.ingredients || []).length);
-  const averageCost = costed.length ? costed.reduce((total, item) => total + portionCost(item), 0) / costed.length : 0;
+  // Only recipes whose ingredients have a cost: without any, the average is missing, not zero.
+  const costed = recipes.filter(hasCost);
+  const averageCost = costed.length ? costed.reduce((total, item) => total + portionCost(item), 0) / costed.length : null;
 
   return (
     <section className="overview-grid" aria-label={t("Riepilogo")}>
@@ -28,8 +29,8 @@ export function OverviewCards() {
       </article>
       <article className="overview-card cost-only">
         <div className="overview-label">{t("COSTO MEDIO / PORZIONE")}</div>
-        <div className="overview-value">{f.money(averageCost)}</div>
-        <div className="overview-foot">{t("Sulle ricette con ingredienti e costi")}</div>
+        <div className="overview-value">{averageCost === null ? "—" : f.money(averageCost)}</div>
+        <div className="overview-foot">{averageCost === null ? t("Ancora nessuna ricetta con i costi") : fmt(t(costed.length === 1 ? "Su {0} ricetta con i costi" : "Su {0} ricette con i costi"), costed.length)}</div>
         <div className="cost-orbit" aria-hidden="true"><span /><span /><span /></div>
       </article>
       <article className="overview-card overview-archive">

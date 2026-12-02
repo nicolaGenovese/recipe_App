@@ -135,7 +135,19 @@ export function KitchenRecipes() {
             );
           })}
         </ul>
-      ) : <div className="kitchen-empty">{t("Nessuna ricetta trovata.")}</div>}
+      ) : (
+        // Nothing in the archive, a search with no match, or a view without recipes: each says so.
+        <div className="kitchen-empty">
+          {!data.recipes.length ? t("Ancora nessuna ricetta: si creano dall'app, in Ricette.")
+            : needle ? <>
+              <span>{fmt(t("Nessuna ricetta per «{0}»"), query.trim())}</span>
+              <button type="button" className="kitchen-button" onClick={() => setQuery("")}>{t("Cancella la ricerca")}</button>
+            </> : <>
+              <span>{t(scope === "bases" ? "Ancora nessuna base o preparazione." : "Nessun piatto nei menu attivi.")}</span>
+              <button type="button" className="kitchen-button" onClick={() => setScope("all")}>{t("Mostra tutte le ricette")}</button>
+            </>}
+        </div>
+      )}
     </div>
   );
 }

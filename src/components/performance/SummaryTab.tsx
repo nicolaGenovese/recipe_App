@@ -16,18 +16,22 @@ export function SummaryTab({ weekId }: { weekId: string }) {
   const { sales, waste, labour, reportSummary } = summary;
   const actualGp = reportSummary?.gp ?? null;
   const gap = actualGp !== null && sales.theoreticalGp !== null ? actualGp - sales.theoreticalGp : null;
+  // Missing is not zero: a week without sales, shifts or waste shows a dash and says why.
+  const sold = sales.dishes > 0 || sales.netSales > 0;
+  const worked = labour.hours > 0;
+  const wasted = waste.byItem.length > 0;
 
   return (
     <div className="perf-summary">
       <div className="perf-tiles">
-        <MetricTile label={t("Vendite nette")} foot={<small>{fmt(t("{0} piatti venduti"), sales.dishes)}</small>}>{f.money(sales.netSales)}</MetricTile>
+        <MetricTile label={t("Vendite nette")} foot={<small>{sold ? fmt(t("{0} piatti venduti"), sales.dishes) : t("Vendite non inserite")}</small>}>{sold ? f.money(sales.netSales) : "—"}</MetricTile>
         <MetricTile label={t("GP teorico")} foot={<small>{t("Dalle ricette, sui piatti venduti")}</small>}>{pct(sales.theoreticalGp)}</MetricTile>
         <MetricTile label={t("GP reale")} foot={<small>{summary.report ? fmt(t("Report {0}: {1} – {2}"), summary.report.number, f.stockDate(summary.report.dateFrom), f.stockDate(summary.report.dateTo)) : t("Nessun report inviato per questa settimana")}</small>}>
           <span className={actualGp !== null && actualGp < gpRules.target ? "perf-bad" : ""}>{pct(actualGp)}</span>
         </MetricTile>
-        <MetricTile label={t("Sprechi")} foot={<small>{pct(summary.wastePercent)} {t("delle vendite")}</small>}>{f.money(waste.total)}</MetricTile>
-        <MetricTile label={t("Costo del personale")} foot={<small>{pct(summary.labourPercent)} {t("delle vendite")} · {labour.hours.toFixed(1)} h</small>}>{f.money(labour.cost)}</MetricTile>
-        <MetricTile label={t("Prime cost")} foot={<small>{pct(summary.primePercent)} · {t("cibo teorico + personale")}</small>}>{f.money(summary.primeCost)}</MetricTile>
+        <MetricTile label={t("Sprechi")} foot={<small>{wasted ? pct(summary.wastePercent) + " " + t("delle vendite") : t("Nessuno spreco registrato")}</small>}>{f.money(waste.total)}</MetricTile>
+        <MetricTile label={t("Costo del personale")} foot={<small>{worked ? pct(summary.labourPercent) + " " + t("delle vendite") + " · " + labour.hours.toFixed(1) + " h" : t("Nessun turno in questa settimana")}</small>}>{worked ? f.money(labour.cost) : "—"}</MetricTile>
+        <MetricTile label={t("Prime cost")} foot={<small>{sold ? pct(summary.primePercent) + " · " + t("cibo teorico + personale") : t("Servono le vendite della settimana")}</small>}>{sold ? f.money(summary.primeCost) : "—"}</MetricTile>
       </div>
 
       <div className="perf-notes">
@@ -45,7 +49,7 @@ export function SummaryTab({ weekId }: { weekId: string }) {
 
       <section className="perf-days">
         <h3>{t("Costo del personale per giorno")}</h3>
-        <div className="stock-table-wrap">
+        {worked ? <div className="stock-table-wrap">
           <table className="stock-table">
             <thead><tr>{makeRotaFormat(f.locale).dayHeads(weekId).map((head) => <th key={head.key}>{head.name} {head.day}</th>)}<th>{t("Totale")}</th></tr></thead>
             <tbody>
@@ -55,29 +59,35 @@ export function SummaryTab({ weekId }: { weekId: string }) {
               </tr>
             </tbody>
           </table>
-        </div>
+        </div> : <p className="safety-empty">{t("Nessun turno in questa settimana: i costi arrivano dai Turni.")}</p>}
       </section>
 
-      <div className="perf-columns">
-        <section>
-          <h3>{t("Sprechi per motivo")}</h3>
-          <table className="stock-table">
-            <tbody>
-              {WASTE_REASONS.map((reason) => <tr key={reason}><td>{t(REASON_LABELS[reason])}</td><td className="stock-value">{f.money(waste.byReason[reason])}</td></tr>)}
-              <tr className="stock-total"><td>{t("Totale")}</td><td className="stock-value">{f.money(waste.total)}</td></tr>
-            </tbody>
-          </table>
+      {wasted ? (
+        <div className="perf-columns">
+          <section>
+            <h3>{t("Sprechi per motivo")}</h3>
+            <table className="stock-table">
+              <tbody>
+                {WASTE_REASONS.map((reason) => <tr key={reason}><td>{t(REASON_LABELS[reason])}</td><td className="stock-value">{f.money(waste.byReason[reason])}</td></tr>)}
+                <tr className="stock-total"><td>{t("Totale")}</td><td className="stock-value">{f.money(waste.total)}</td></tr>
+              </tbody>
+            </table>
+          </section>
+          <section>
+            <h3>{t("Cosa si butta di più")}</h3>
+            <table className="stock-table">
+              <tbody>
+                {waste.byItem.slice(0, 6).map((row) => <tr key={row.name}><td>{row.name} <small>×{row.count}</small></td><td className="stock-value">{f.money(row.cost)}</td></tr>)}
+              </tbody>
+            </table>
+          </section>
+        </div>
+      ) : (
+        <section className="perf-days">
+          <h3>{t("Sprechi")}</h3>
+          <p className="safety-empty">{t("Nessuno spreco registrato in questa settimana.")}</p>
         </section>
-        <section>
-          <h3>{t("Cosa si butta di più")}</h3>
-          <table className="stock-table">
-            <tbody>
-              {waste.byItem.slice(0, 6).map((row) => <tr key={row.name}><td>{row.name} <small>×{row.count}</small></td><td className="stock-value">{f.money(row.cost)}</td></tr>)}
-              {waste.byItem.length ? null : <tr><td className="safety-empty">{t("Nessuno spreco registrato.")}</td></tr>}
-            </tbody>
-          </table>
-        </section>
-      </div>
+      )}
     </div>
   );
 }

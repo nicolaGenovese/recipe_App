@@ -195,6 +195,7 @@ Obiettivo: WCAG 2.2 livello AA, e AAA per il contrasto dei testi. Regole da segu
 - **Messaggi** (`Toast` in `components/ui/bits.tsx`): gli errori vengono letti subito (`role="alert"`) e restano finché non si chiudono; gli altri si leggono con calma (`role="status"`) e spariscono da soli. Il messaggio è un popover, quindi resta sopra una finestra aperta.
 - **Struttura**: «Vai al contenuto» è il primo elemento raggiungibile con Tab; ogni pagina ha un solo `h1` e i livelli dei titoli non saltano; i campi file nascosti dietro un pulsante hanno `tabIndex={-1}`.
 - **Movimento**: con «riduci movimento» nel sistema animazioni e transizioni si spengono.
+- **Vuoto e dato mancante**: una lista vuota dice perché (niente ancora, ricerca o filtro senza risultati) e offre l'azione per uscirne, mai solo «nessun risultato»; per le ricette il motivo lo dà `emptyReason` in `lib/recipes/filter.ts`. Un dato che manca si mostra «—» con una riga che spiega cosa serve (vendite non inserite, nessun turno, nessuna ricetta con i costi), non «£0.00»; lo zero si mostra solo quando è uno zero vero. Le liste che arrivano dal server passano da `toAppData` (`lib/appData.ts`): mancanti, `null` o di tipo sbagliato diventano liste vuote.
 - **Controllo**: in fondo a una modifica conviene passare la pagina con la tastiera (Tab, Invio, Esc) e controllare i contrasti dei colori nuovi (per esempio con lo strumento dei contrasti del browser).
 
 ## Traduzioni

@@ -1,10 +1,10 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { emptyData, toAppData } from "@/lib/appData";
 import { currencyCode, makeFormatters, type Formatters } from "@/lib/format";
 import { fmt, localeFor, makeTranslate, readStoredLanguage, storeLanguage, type Translate } from "@/lib/i18n";
 import { menuRecipeIds } from "@/lib/menus/menus";
-import { normalizeSettings } from "@/lib/settings";
 import { clone } from "@/lib/num";
 import { canDo, type AccessInfo, type Permission } from "@/lib/access/permissions";
 import type { AppData, AppState, GpRules, Health, Language, SharedShift } from "@/lib/types";
@@ -59,28 +59,8 @@ const SITE_COOKIE = "rs_site";
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-function fallbackData(): AppData {
-  return { recipes: [], settings: normalizeSettings(null), stockItems: [], stockReports: [], stockDeliveries: [], menus: [], prepLists: [], rotaWeeks: [], safetyLogs: [], wasteLogs: [], salesWeeks: [] };
-}
-
-function toData(state: AppState): AppData {
-  return {
-    recipes: Array.isArray(state.recipes) ? state.recipes : [],
-    settings: normalizeSettings(state.settings),
-    stockItems: Array.isArray(state.stockItems) ? state.stockItems : [],
-    stockReports: Array.isArray(state.stockReports) ? state.stockReports : [],
-    stockDeliveries: Array.isArray(state.stockDeliveries) ? state.stockDeliveries : [],
-    menus: Array.isArray(state.menus) ? state.menus : [],
-    prepLists: Array.isArray(state.prepLists) ? state.prepLists : [],
-    rotaWeeks: Array.isArray(state.rotaWeeks) ? state.rotaWeeks : [],
-    safetyLogs: Array.isArray(state.safetyLogs) ? state.safetyLogs : [],
-    wasteLogs: Array.isArray(state.wasteLogs) ? state.wasteLogs : [],
-    salesWeeks: Array.isArray(state.salesWeeks) ? state.salesWeeks : []
-  };
-}
-
 export function AppProvider({ initialState, accessProtected = false, children }: { initialState: AppState | null; accessProtected?: boolean; children: ReactNode }) {
-  const [data, setData] = useState<AppData>(() => (initialState ? toData(initialState) : fallbackData()));
+  const [data, setData] = useState<AppData>(() => (initialState ? toAppData(initialState) : emptyData()));
   const dataRef = useRef(data);
   const [loaded, setLoaded] = useState(Boolean(initialState));
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -127,7 +107,7 @@ export function AppProvider({ initialState, accessProtected = false, children }:
   const reload = useCallback(async () => {
     try {
       const state = await api.state();
-      update(() => toData(state));
+      update(() => toAppData(state));
       setAccess(state.access ?? null);
       setSharedShifts(state.sharedShifts ?? []);
       if (state.settings?.language) setLanguage(state.settings.language);

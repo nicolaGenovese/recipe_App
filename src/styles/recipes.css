@@ -88,8 +88,9 @@
 .empty-state.hidden { display: none; }
 .empty-art { position: relative; display: grid; place-items: center; width: 76px; height: 76px; margin-bottom: 15px; border-radius: 23px; color: #444e39; background: #e8ede0; }
 .empty-art span:first-child { position: absolute; top: 12px; left: 14px; font-size: 19px; }.empty-art span:last-child { margin-top: 7px; font-size: 27px; }
-.empty-state h3 { color: #394235; font-size: 15px; font-weight: 640; }
-.empty-state p { max-width: 365px; margin: 7px auto 15px; color: #4c4e49; font-size: 13px; line-height: 1.6; }
+.empty-state h3 { color: #394235; font-size: 17px; font-weight: 650; }
+.empty-state p { max-width: 420px; margin: 7px auto 15px; color: #4c4e49; font-size: 14px; line-height: 1.6; }
+.empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .pagination { display: flex; align-items: center; justify-content: space-between; min-height: 51px; margin-top: 12px; border-top: 1px solid #d8d9d3; color: #4c4f49; font-size: 12px; }
 .pagination-controls { display: flex; align-items: center; gap: 4px; }
 .page-button { display: grid; place-items: center; min-width: 34px; height: 34px; padding: 0 7px; border: 1px solid transparent; border-radius: 6px; color: #4c4f49; background: transparent; font-size: 12px; cursor: pointer; }

@@ -67,8 +67,20 @@ export function InventoryTab() {
             </tr>
           </thead>
           <tbody>
-            {rows.length ? rows.map(({ item, data: row }) => <InventoryTableRow key={item.id} item={item} row={row} unit={unitLabel(item)} />)
-              : <tr><td colSpan={11} className="stock-empty">{t("Nessun prodotto trovato.")}</td></tr>}
+            {rows.length ? rows.map(({ item, data: row }) => <InventoryTableRow key={item.id} item={item} row={row} unit={unitLabel(item)} />) : (
+              // An empty stock and a filter that hides everything are different: each says what to do.
+              <tr>
+                <td colSpan={11} className="stock-empty">
+                  {all.length ? <>
+                    <span>{t("Nessun prodotto con questi filtri.")}</span>{" "}
+                    <button type="button" className="link-button" onClick={() => setStockView({ inventoryQuery: "", inventoryGroup: "", inventoryKind: "", inventoryReorderOnly: false })}>{t("Azzera i filtri")}</button>
+                  </> : <>
+                    <span>{t("Ancora nessun prodotto in magazzino. Si creano da soli registrando una consegna (anche fotografando la fattura), oppure uno alla volta con Nuovo prodotto.")}</span>{" "}
+                    <button type="button" className="link-button" onClick={() => { setStockView({ tab: "deliveries" }); openDialog({ kind: "stockDelivery" }); }}>{t("Registra una consegna")}</button>
+                  </>}
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>

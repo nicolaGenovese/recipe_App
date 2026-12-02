@@ -129,7 +129,8 @@ export function KitchenMode() {
   const openOrders = feed.orders.filter((order) => order.status === "open").length;
   const tabs: [Panel, string, Badge][] = [
     ...(ordersAllowed ? [["orders", t("Comande"), info(openOrders)] as [Panel, string, Badge]] : []),
-    ["prep", t("Prep list"), todo(prepLeft)],
+    // No prep list at all is "nothing today", not "all done".
+    ["prep", t("Prep list"), lists.length ? todo(prepLeft) : { count: 0, tone: "none" }],
     ["temperature", t("Temperature"), todo(missingOf("temperature"))],
     ["cooking", t("Cottura e abbattimento"), info(todaysOf("cooking"))],
     ["delivery", t("Consegne"), pending ? todo(pending) : info(todaysOf("delivery"))],

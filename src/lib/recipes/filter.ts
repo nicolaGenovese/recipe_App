@@ -36,6 +36,18 @@ export function visibleRecipes(recipes: Recipe[], view: Pick<ViewState, "filter"
   return rows.sort(SORTS[view.sort] || SORTS.updated);
 }
 
+/**
+ * Why the list is empty, so the page can say it and offer the right way out: no recipes at all, an
+ * empty menu or no bases yet, a search that matches nothing, or a category with nothing in this view.
+ */
+export type EmptyReason = "none" | "menus" | "menu" | "bases" | "search" | "category";
+
+export function emptyReason(recipes: Recipe[], view: Pick<ViewState, "filter" | "menuId" | "category" | "query">, menus: Menu[] = []): EmptyReason {
+  if (!recipes.length) return "none";
+  if (!scopedRecipes(recipes, view, menus).length) return view.filter === "archive" ? "bases" : view.menuId ? "menu" : "menus";
+  return view.query.trim() ? "search" : "category";
+}
+
 /** Category chips: the settings list first, then any category only used by recipes. */
 export function categoryList(settingsCategories: string[], recipes: Recipe[]): string[] {
   return [ALL_CATEGORIES].concat(Array.from(new Set((settingsCategories || []).concat(recipes.map((item) => item.category).filter(Boolean)))));

@@ -28,7 +28,7 @@ describe("recipe costs", () => {
   });
 });
 
-import { categoryChips, scopedRecipes } from "@/lib/recipes/filter";
+import { categoryChips, emptyReason, scopedRecipes, visibleRecipes } from "@/lib/recipes/filter";
 import { ALL_CATEGORIES } from "@/state/view";
 import type { Menu } from "@/lib/types";
 
@@ -53,5 +53,26 @@ describe("category chips follow the view", () => {
   it("keeps the picked chip visible so it can be cleared", () => {
     const chips = categoryChips(settings, scopedRecipes(recipes, { filter: "menu", menuId: "m" }, menus), false, "Burgers");
     expect(chips.find((chip) => chip.category === "Burgers")).toEqual({ category: "Burgers", count: 0 });
+  });
+});
+
+describe("an empty recipe list says why", () => {
+  const dish = (id: string, category: string, archivedBatch = false) => ({ id, name: id, category, portions: 1, archivedBatch, sellingPrice: 0, ingredients: [] });
+  const recipes = [dish("pizza", "Pizza"), dish("cake", "Desserts")];
+  const menus: Menu[] = [{ id: "m", name: "Empty", active: true, recipeIds: [], createdAt: "", updatedAt: "" }];
+  const view = (over: Partial<{ filter: "all" | "menu" | "archive"; menuId: string | null; category: string; query: string }> = {}) =>
+    ({ filter: "all" as const, menuId: null, category: ALL_CATEGORIES, query: "", sort: "name" as const, ...over });
+
+  it("tells an empty archive from a search or a filter with no matches", () => {
+    expect(emptyReason([], view(), menus)).toBe("none");
+    expect(visibleRecipes(recipes, view({ query: "zzzz-no-results" }), menus)).toEqual([]);
+    expect(emptyReason(recipes, view({ query: "zzzz-no-results" }), menus)).toBe("search");
+    expect(emptyReason(recipes, view({ category: "Burgers" }), menus)).toBe("category");
+  });
+
+  it("tells an empty menu or no bases from a filter", () => {
+    expect(emptyReason(recipes, view({ filter: "menu" }), menus)).toBe("menus");
+    expect(emptyReason(recipes, view({ filter: "menu", menuId: "m" }), menus)).toBe("menu");
+    expect(emptyReason(recipes, view({ filter: "archive", query: "pizza" }), menus)).toBe("bases");
   });
 });
