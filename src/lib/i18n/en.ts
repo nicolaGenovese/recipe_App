@@ -1472,7 +1472,7 @@ export const EN: Record<string, string> = {
   "Impostato: scrivi per cambiarlo": "Set: type to change it",
   "Solo se la cassa firma gli avvisi": "Only if the till signs its notices",
   "Salva segreto": "Save secret",
-  "Con il segreto, gli avvisi senza una firma valida (HMAC-SHA256: Standard Webhooks, Square, Stripe o firma semplice del corpo) vengono rifiutati.": "With a secret, notices without a valid signature (HMAC-SHA256: Standard Webhooks, Square, Stripe or a plain signature of the body) are refused.",
+  "Con il segreto, l'app accetta HMAC-SHA256 (Standard Webhooks, Square, Stripe o firma semplice del corpo), Bearer token, Basic Auth e API key; gli avvisi senza credenziali valide vengono rifiutati.": "With a secret, the app accepts HMAC-SHA256 (Standard Webhooks, Square, Stripe or a plain body signature), Bearer tokens, Basic Auth and API keys; notices without valid credentials are refused.",
   "Crea l'indirizzo per la cassa": "Create the address for the till",
   "Apri la modalità cucina": "Open kitchen mode",
   "Ultimi avvisi ricevuti": "Latest notices received",

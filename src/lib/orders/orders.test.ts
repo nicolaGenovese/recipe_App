@@ -218,4 +218,12 @@ describe("signed notices", () => {
     const square = createHmac("sha256", "sq").update(url + body).digest("base64");
     expect(verifySignature("sq", body, { "x-square-hmacsha256-signature": square }, url)).toBe(true);
   });
+
+  it("accepts the common Bearer, Basic and API-key webhook credentials", () => {
+    expect(verifySignature("api-secret", body, { authorization: "Bearer api-secret" }, "")).toBe(true);
+    expect(verifySignature("api-secret", body, { authorization: "Basic " + Buffer.from("till:api-secret").toString("base64") }, "")).toBe(true);
+    expect(verifySignature("api-secret", body, { "x-api-key": "api-secret" }, "")).toBe(true);
+    expect(verifySignature("api-secret", body, { authorization: "Bearer wrong" }, "")).toBe(false);
+    expect(verifySignature("user:pass", body, { authorization: "Basic " + Buffer.from("user:pass").toString("base64") }, "")).toBe(true);
+  });
 });

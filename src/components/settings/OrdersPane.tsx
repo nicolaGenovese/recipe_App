@@ -128,7 +128,7 @@ export function OrdersPane() {
                   {setup.signed ? <button type="button" className="button button-quiet button-small" disabled={busy} onClick={() => void send({ action: "secret", secret: "" }, "Segreto tolto.")}>{t("Togli")}</button> : null}
                 </div>
               </div>
-              <p className="pos-hint">{t("Con il segreto, gli avvisi senza una firma valida (HMAC-SHA256: Standard Webhooks, Square, Stripe o firma semplice del corpo) vengono rifiutati.")}</p>
+              <p className="pos-hint">{t("Con il segreto, l'app accetta HMAC-SHA256 (Standard Webhooks, Square, Stripe o firma semplice del corpo), Bearer token, Basic Auth e API key; gli avvisi senza credenziali valide vengono rifiutati.")}</p>
             </>
           ) : (
             <div className="pos-row">

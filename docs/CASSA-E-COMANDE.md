@@ -19,7 +19,7 @@ Ogni sede collega la sua cassa (EPOS) con un **webhook**. Le comande compaiono s
    - L'indirizzo ha la forma `https://recipe-app-delta-ten.vercel.app/api/pos/pos_…`.
    - La parte finale è una chiave segreta lunga: chi ha l'indirizzo può mandare comande a quella sede. Va dato solo al fornitore della cassa.
 2. **Nel pannello della cassa** si incolla l'indirizzo come webhook per gli eventi degli ordini e dei pagamenti. Se la cassa non ha webhook adatti, lo si incolla in un servizio che la collega (Zapier, Make, n8n…), vedi il punto 3.
-3. **Se la cassa firma gli avvisi** (HMAC), si incolla il segreto in «Segreto di firma». Da quel momento gli avvisi senza una firma valida vengono rifiutati.
+3. **Se la cassa protegge gli avvisi**, si incolla il segreto in «Segreto di firma». L'app riconosce HMAC, Bearer token, Basic Auth e API key; gli avvisi senza credenziali valide vengono rifiutati.
 4. **«Invia una comanda di prova»** fa arrivare una comanda finta, con tre piatti del menu, una variante, un'allergia e i dolci in attesa. Fa lo stesso percorso di quelle vere e non conta nelle vendite.
 5. **«Ultimi avvisi ricevuti»** mostra, per ogni avviso:
    - il contenuto arrivato;
@@ -100,11 +100,16 @@ Il formato più semplice da preparare in un servizio in mezzo:
 
 ### Firme riconosciute
 
-Con un segreto impostato, l'avviso passa se porta una di queste firme HMAC-SHA256:
-- **Standard Webhooks / Svix**: `webhook-id`, `webhook-timestamp`, `webhook-signature: v1,<base64>`; segreti `whsec_…` compresi.
-- **Stile Stripe**: `t=…,v1=<hex>`.
-- **Square**: `x-square-hmacsha256-signature`, calcolata su indirizzo + corpo.
-- **Firma semplice del corpo**, in esadecimale o base64, anche con `sha256=` davanti, in qualsiasi intestazione che contiene «signature» o «hmac».
+Con un segreto impostato, l'avviso passa se porta una di queste credenziali:
+
+- **Bearer token**: `Authorization: Bearer <segreto>`.
+- **Basic Auth**: password uguale al segreto (`utente:segreto`), oppure il valore completo uguale al segreto.
+- **API key**: `x-api-key`, `api-key`, `x-auth-token`, `x-webhook-token` o `x-webhook-secret` uguale al segreto.
+- **HMAC-SHA256**, nelle forme più comuni:
+  - **Standard Webhooks / Svix**: `webhook-id`, `webhook-timestamp`, `webhook-signature: v1,<base64>`; segreti `whsec_…` compresi.
+  - **Stile Stripe**: `t=…,v1=<hex>`.
+  - **Square**: `x-square-hmacsha256-signature`, calcolata su indirizzo + corpo.
+  - **Firma semplice del corpo**, in esadecimale o base64, anche con `sha256=` davanti, in qualsiasi intestazione che contiene «signature» o «hmac».
 
 ### Risposte
 
